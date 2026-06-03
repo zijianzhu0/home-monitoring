@@ -1,0 +1,98 @@
+services:
+  influxdb:
+    image: influxdb:2.7
+    container_name: home-influxdb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_ADMIN_USER}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_ADMIN_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+    volumes:
+      - ./influxdb2:/var/lib/influxdb2
+
+  telegraf:
+    image: telegraf:1.32
+    container_name: home-telegraf
+    restart: unless-stopped
+    user: root
+    depends_on:
+      - influxdb
+    environment:
+      HOST_PROC: /host/proc
+      HOST_SYS: /host/sys
+      HOST_ETC: /host/etc
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
+      INFLUXDB_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+    volumes:
+      - ./monitoring/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+      - ./monitoring/scripts:/opt/home-monitoring/scripts:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc:/host/etc:ro
+
+  switchbot-sync:
+    image: python:3.12-slim
+    container_name: home-switchbot-sync
+    restart: unless-stopped
+    depends_on:
+      - influxdb
+    environment:
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
+      INFLUXDB_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+      SWITCHBOT_DB: /data/switchbox-temp.sqlite
+      POLL_SECONDS: ${SWITCHBOT_SYNC_POLL_SECONDS:-15}
+    volumes:
+      - ./monitoring/scripts:/opt/home-monitoring/scripts:ro
+      - ${SWITCHBOT_SQLITE}:/data/switchbox-temp.sqlite:ro
+    command: ["python", "/opt/home-monitoring/scripts/switchbot_to_influx.py"]
+
+  rapl-power-sync:
+    image: python:3.12-slim
+    container_name: home-rapl-power-sync
+    restart: unless-stopped
+    depends_on:
+      - influxdb
+    environment:
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
+      INFLUXDB_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+      HOST_SYS: /host/sys
+      POLL_SECONDS: ${RAPL_POLL_SECONDS:-5}
+    volumes:
+      - ./monitoring/scripts:/opt/home-monitoring/scripts:ro
+      - /sys:/host/sys:ro
+    command: ["python", "/opt/home-monitoring/scripts/rapl_power_to_influx.py"]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: home-grafana
+    restart: unless-stopped
+    depends_on:
+      - influxdb
+    ports:
+      - "127.0.0.1:9785:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: dark
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
+      INFLUXDB_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  grafana-data:

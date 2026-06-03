@@ -1,0 +1,24 @@
+[Unit]
+Description=SwitchBot temperature sensor service
+After=network-online.target bluetooth.target
+Wants=network-online.target bluetooth.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/switchbox-temp-service
+ExecStart=/usr/bin/env node /opt/switchbox-temp-service/src/index.mjs
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=ENABLE_BLE=true
+Environment=POLL_INTERVAL_MS=30000
+Environment=PORT=9783
+Environment=BIND_ADDRESS=127.0.0.1
+# Set one target selector:
+# Environment=SWITCHBOT_DEVICE_ID=your-device-id
+# Environment=SWITCHBOT_DEVICE_NAME=Meter
+# Local machine overrides, for example BIND_ADDRESS=<private-ip>.
+EnvironmentFile=-/etc/default/switchbox-temp
+
+[Install]
+WantedBy=multi-user.target

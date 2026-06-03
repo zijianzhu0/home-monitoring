@@ -1,0 +1,257 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "CPU / Memory",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "CPU",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"cpu\" and r.cpu == \"cpu-total\" and r._field == \"usage_active\") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"CPU %\")"
+        },
+        {
+          "refId": "MEM",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"mem\" and r._field == \"used_percent\") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"Memory %\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU Temperature",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "TEMP",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"temp\" and r._field == \"temp\" and r.sensor =~ /^coretemp/) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"CPU temp\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Linux PSI avg10",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "PSI",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"linux_psi\" and r.pressure == \"some\" and r._field == \"avg10\") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"PSI avg10\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Physical Network Traffic",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "NET",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"net_physical_rate\" and (r._field == \"rx_bps\" or r._field == \"tx_bps\")) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"network bps\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "SwitchBot Temperature / Humidity",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "temperature_c"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "humidity_pct"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "SW",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"switchbot_reading\" and (r._field == \"temperature_c\" or r._field == \"humidity_pct\")) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"SwitchBot\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "SwitchBot RSSI / Scan Gaps",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "RSSI",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"switchbot_reading\" and r._field == \"rssi\") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"RSSI\")"
+        },
+        {
+          "refId": "GAPS",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"switchbot_gap\" and r._field == \"gap\") |> aggregateWindow(every: v.windowPeriod, fn: sum, createEmpty: false) |> yield(name: \"Gaps\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU Power (RAPL)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "PWR",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"cpu_power\" and r._field == \"power_w\") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"CPU power\")"
+        }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": [
+    "home",
+    "telegraf",
+    "switchbot"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Home Overview - System + SwitchBot",
+  "uid": "home-system-switchbot",
+  "version": 3,
+  "weekStart": ""
+}

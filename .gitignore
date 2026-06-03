@@ -1,0 +1,33 @@
+# secrets / local config
+.env
+.env.*
+!.env.example
+switchbox-temp/.env
+switchbox-temp/.env.*
+
+# runtime databases / volumes / persisted telemetry
+influxdb2/
+**/influxdb2/
+grafana-data/
+**/grafana-data/
+switchbox-temp/data/
+**/data/*.sqlite
+**/data/*.sqlite-*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# dependencies / generated files
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# logs / temp
+*.log
+tmp/
+**/tmp/
+.DS_Store

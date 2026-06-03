@@ -1,0 +1,21 @@
+{
+  "name": "switchbox-temp-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Linux service for polling a SwitchBot temperature sensor and exposing readings over HTTP.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "manage": "node manage.mjs",
+    "discover": "node src/discover.mjs",
+    "scan:raw": "node src/raw-scan.mjs",
+    "test:scan-params": "node src/raw-scan.mjs",
+    "test:ble-read": "node src/test-ble-read.mjs"
+  },
+  "dependencies": {
+    "@stoprocent/noble": "^1.9.3"
+  }
+}
