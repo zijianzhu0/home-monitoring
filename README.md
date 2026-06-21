@@ -1,10 +1,11 @@
-# Home Observability
+# Grafana Home Monitoring v2
 
 Redeployable home monitoring stack for a local Linux host.
 
 It combines:
 
 - **SwitchBot BLE temperature/humidity collector** (`switchbox-temp/`)
+- **Aranet4 BLE CO2/temperature/humidity/pressure logger** (`aranet4/`)
 - **InfluxDB v2** time-series storage
 - **Telegraf** system metrics
 - **Grafana** dashboard and provisioning
@@ -121,6 +122,15 @@ SwitchBot metrics:
 - humidity percent
 - RSSI
 - scan counts and missing-read gaps
+
+Aranet4 metrics:
+
+- CO2 ppm
+- temperature Celsius
+- humidity percent
+- pressure hPa
+- battery percent
+- RSSI and reading age
 
 ## Notes
 

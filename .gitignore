@@ -19,6 +19,7 @@ switchbox-temp/data/
 *.db-*
 
 # dependencies / generated files
+.venv/
 node_modules/
 **/node_modules/
 __pycache__/

@@ -10,13 +10,282 @@
   "liveNow": false,
   "panels": [
     {
+      "type": "stat",
+      "title": "SwitchBot Temp",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: -2h) |> filter(fn: (r) => r._measurement == \"switchbot_reading\" and r._field == \"temperature_c\") |> last()"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "SwitchBot Humidity",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: -2h) |> filter(fn: (r) => r._measurement == \"switchbot_reading\" and r._field == \"humidity_pct\") |> last()"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Aranet Temp",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: -2h) |> filter(fn: (r) => r._measurement == \"aranet4_reading\" and r._field == \"temperature_c\") |> last()"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Aranet Humidity",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: -2h) |> filter(fn: (r) => r._measurement == \"aranet4_reading\" and r._field == \"humidity_pct\") |> last()"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Aranet Pressure",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pressurehpa",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: -2h) |> filter(fn: (r) => r._measurement == \"aranet4_reading\" and r._field == \"pressure_hpa\") |> last()"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Aranet CO2",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ppm",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 800
+              },
+              {
+                "color": "red",
+                "value": 1200
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: -2h) |> filter(fn: (r) => r._measurement == \"aranet4_reading\" and r._field == \"co2_ppm\") |> last()"
+        }
+      ]
+    },
+    {
       "type": "timeseries",
       "title": "CPU / Memory",
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 0
+        "y": 8
       },
       "fieldConfig": {
         "defaults": {
@@ -52,7 +321,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 0
+        "y": 8
       },
       "fieldConfig": {
         "defaults": {
@@ -78,7 +347,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 8
+        "y": 16
       },
       "fieldConfig": {
         "defaults": {
@@ -105,7 +374,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 8
+        "y": 16
       },
       "fieldConfig": {
         "defaults": {
@@ -132,7 +401,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 24
       },
       "fieldConfig": {
         "defaults": {},
@@ -181,7 +450,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 16
+        "y": 24
       },
       "fieldConfig": {
         "defaults": {},
@@ -213,7 +482,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 24
+        "y": 32
       },
       "fieldConfig": {
         "defaults": {
@@ -232,14 +501,189 @@
           "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"cpu_power\" and r._field == \"power_w\") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"CPU power\")"
         }
       ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Aranet4 CO2",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ppm",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "CO2",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"aranet4_reading\" and r._field == \"co2_ppm\") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"CO2 ppm\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Aranet4 Temperature / Humidity",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "temperature_c"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "humidity_pct"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "ENV",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"aranet4_reading\" and (r._field == \"temperature_c\" or r._field == \"humidity_pct\")) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"Aranet4 temp/humidity\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Aranet4 Battery / RSSI / Reading Age",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "battery_pct"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rssi"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dBm"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "age_s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "HEALTH",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"aranet4_reading\" and (r._field == \"battery_pct\" or r._field == \"rssi\" or r._field == \"age_s\")) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"Aranet4 health\")"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Aranet4 Pressure",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pressurehpa",
+          "min": 900,
+          "max": 1050
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "PRESSURE",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-home"
+          },
+          "query": "from(bucket: \"home_metrics\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"aranet4_reading\" and r._field == \"pressure_hpa\") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> yield(name: \"Pressure hPa\")"
+        }
+      ]
     }
   ],
   "refresh": "10s",
   "schemaVersion": 39,
   "tags": [
+    "aranet4",
     "home",
-    "telegraf",
-    "switchbot"
+    "stat-cards",
+    "switchbot",
+    "telegraf"
   ],
   "templating": {
     "list": []
@@ -250,8 +694,8 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Home Overview - System + SwitchBot",
+  "title": "Home Overview - System + SwitchBot + Aranet4",
   "uid": "home-system-switchbot",
-  "version": 3,
+  "version": 6,
   "weekStart": ""
 }

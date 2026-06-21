@@ -13,7 +13,7 @@ services:
       DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
       DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
     volumes:
-      - ./influxdb2:/var/lib/influxdb2
+      - ${INFLUXDB_DATA:-./influxdb2}:/var/lib/influxdb2
 
   telegraf:
     image: telegraf:1.32
@@ -36,24 +36,6 @@ services:
       - /sys:/host/sys:ro
       - /etc:/host/etc:ro
 
-  switchbot-sync:
-    image: python:3.12-slim
-    container_name: home-switchbot-sync
-    restart: unless-stopped
-    depends_on:
-      - influxdb
-    environment:
-      INFLUXDB_URL: http://influxdb:8086
-      INFLUXDB_ORG: ${INFLUXDB_ORG}
-      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
-      INFLUXDB_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
-      SWITCHBOT_DB: /data/switchbox-temp.sqlite
-      POLL_SECONDS: ${SWITCHBOT_SYNC_POLL_SECONDS:-15}
-    volumes:
-      - ./monitoring/scripts:/opt/home-monitoring/scripts:ro
-      - ${SWITCHBOT_SQLITE}:/data/switchbox-temp.sqlite:ro
-    command: ["python", "/opt/home-monitoring/scripts/switchbot_to_influx.py"]
-
   rapl-power-sync:
     image: python:3.12-slim
     container_name: home-rapl-power-sync
@@ -71,6 +53,34 @@ services:
       - ./monitoring/scripts:/opt/home-monitoring/scripts:ro
       - /sys:/host/sys:ro
     command: ["python", "/opt/home-monitoring/scripts/rapl_power_to_influx.py"]
+
+  unified-ble-logger:
+    build:
+      context: .
+      dockerfile: unified_ble/Dockerfile
+    container_name: home-unified-ble-logger
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      DBUS_SYSTEM_BUS_ADDRESS: unix:path=/run/dbus/system_bus_socket
+      ARANET4_ADDRESS: ${ARANET4_ADDRESS}
+      SWITCHBOT_DEVICE_ID: ${SWITCHBOT_DEVICE_ID}
+      UNIFIED_BLE_POLL_SECONDS: ${UNIFIED_BLE_POLL_SECONDS:-60}
+      UNIFIED_BLE_LOG_FILE: /logs/unified-ble.log
+      ARANET4_DB: /data/aranet4.sqlite
+      SWITCHBOT_DB: /switchbot-data/switchbox-temp.sqlite
+      INFLUXDB_URL: http://127.0.0.1:8086
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
+      INFLUXDB_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+    volumes:
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+      - ./logs:/logs
+      - ./data:/data
+      - ${SWITCHBOT_SQLITE_DIR:-./switchbox-temp/data}:/switchbot-data
+    command: ["python", "/app/unified_ble_logger.py"]
 
   grafana:
     image: grafana/grafana:11.3.0
