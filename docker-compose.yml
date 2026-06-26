@@ -68,6 +68,7 @@ services:
       ARANET4_ADDRESS: ${ARANET4_ADDRESS}
       SWITCHBOT_DEVICE_ID: ${SWITCHBOT_DEVICE_ID}
       UNIFIED_BLE_POLL_SECONDS: ${UNIFIED_BLE_POLL_SECONDS:-60}
+      UNIFIED_BLE_RESTART_AFTER_BOTH_GAPS: ${UNIFIED_BLE_RESTART_AFTER_BOTH_GAPS:-3}
       UNIFIED_BLE_LOG_FILE: /logs/unified-ble.log
       ARANET4_DB: /data/aranet4.sqlite
       SWITCHBOT_DB: /switchbot-data/switchbox-temp.sqlite

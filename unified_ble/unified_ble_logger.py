@@ -334,6 +334,7 @@ async def periodic_writer(args, state: SharedState) -> None:
     switchbot_con = init_switchbot_db(args.switchbot_db)
     last_aranet_seen = 0
     last_switchbot_seen = 0
+    consecutive_both_gaps = 0
     while True:
         await asyncio.sleep(args.poll_seconds)
         lines: list[str] = []
@@ -351,6 +352,7 @@ async def periodic_writer(args, state: SharedState) -> None:
         last_switchbot_seen = switchbot_seen
 
         try:
+            should_restart = False
             if aranet:
                 save_aranet(aranet_con, aranet)
                 lines.append(aranet_line(aranet))
@@ -374,7 +376,25 @@ async def periodic_writer(args, state: SharedState) -> None:
                 lines.append(switchbot_gap_line(error, 1, 0, 1, utc_now()))
                 logger.error("SwitchBot gap: no matching advertisement in %.1fs window", args.poll_seconds)
 
+            if aranet or switchbot:
+                consecutive_both_gaps = 0
+            else:
+                consecutive_both_gaps += 1
+                logger.error(
+                    "Both BLE sensors missing for %s consecutive window(s); restart threshold=%s",
+                    consecutive_both_gaps,
+                    args.restart_after_both_gaps,
+                )
+                if args.restart_after_both_gaps > 0 and consecutive_both_gaps >= args.restart_after_both_gaps:
+                    should_restart = True
+                    logger.critical(
+                        "Both BLE sensors have been missing for %.1fs; exiting so Docker restart policy resets Bleak/BlueZ state",
+                        args.poll_seconds * consecutive_both_gaps,
+                    )
+
             await asyncio.to_thread(post_influx, lines, args.influx_url, args.influx_org, args.influx_bucket, args.influx_token)
+            if should_restart:
+                raise SystemExit(75)
         except Exception as exc:
             logger.error("Unified BLE write/post error: %s", str(exc) or exc.__class__.__name__)
 
@@ -390,6 +410,12 @@ def parse_args():
     p.add_argument("--log-file", type=Path, default=Path(os.environ.get("UNIFIED_BLE_LOG_FILE", "/logs/unified-ble.log")))
     p.add_argument("--log-max-bytes", type=int, default=int(os.environ.get("UNIFIED_BLE_LOG_MAX_BYTES", "1048576")))
     p.add_argument("--log-backups", type=int, default=int(os.environ.get("UNIFIED_BLE_LOG_BACKUPS", "2")))
+    p.add_argument(
+        "--restart-after-both-gaps",
+        type=int,
+        default=int(os.environ.get("UNIFIED_BLE_RESTART_AFTER_BOTH_GAPS", "3")),
+        help="Exit after this many consecutive windows where both sensors are missing; Docker restart policy recovers the process. 0 disables.",
+    )
     p.add_argument("--influx-url", default=os.environ.get("INFLUXDB_URL", ""))
     p.add_argument("--influx-org", default=os.environ.get("INFLUXDB_ORG", ""))
     p.add_argument("--influx-bucket", default=os.environ.get("INFLUXDB_BUCKET", ""))
