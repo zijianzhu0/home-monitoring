@@ -4,33 +4,31 @@ Redeployable home monitoring stack for a local Linux host.
 
 It combines:
 
-- **SwitchBot BLE temperature/humidity collector** (`switchbox-temp/`)
-- **Aranet4 BLE CO2/temperature/humidity/pressure logger** (`aranet4/`)
+- **Unified BLE advertisement collector** for SwitchBot and Aranet4 sensors
 - **InfluxDB v2** time-series storage
 - **Telegraf** system metrics
 - **Grafana** dashboard and provisioning
-- **SwitchBot SQLite → InfluxDB sync**
 - **RAPL CPU power sync** when `/sys/class/powercap` is available
 
 ## Layout
 
 ```text
 .
-├── docker-compose.yml                 # InfluxDB, Telegraf, Grafana, sync jobs
+├── docker-compose.yml                 # InfluxDB, Telegraf, Grafana, collectors
 ├── .env.example                       # Safe config template
+├── unified_ble/                       # Combined SwitchBot + Aranet4 collector
 ├── monitoring/
 │   ├── grafana/                       # dashboard + provisioning
-│   ├── scripts/                       # Influx sync and custom metric scripts
+│   ├── scripts/                       # custom metric scripts
 │   └── telegraf/telegraf.conf         # system metrics config
-├── switchbox-temp/                    # BLE collector service source
 └── bin/redeploy-local.sh              # one-shot local redeploy helper
 ```
 
 Runtime data is intentionally ignored by git:
 
-- `.env`, `switchbox-temp/.env` — local secrets/device config
+- `.env` — local secrets/device config
 - `influxdb2/`, Grafana volume data
-- `switchbox-temp/data/*.sqlite`
+- `data/*.sqlite`
 - `node_modules/`, logs, caches
 
 ## Fresh deploy
@@ -48,9 +46,7 @@ Required:
 
 ```bash
 cp .env.example .env
-cp .env.example switchbox-temp/.env
 $EDITOR .env
-$EDITOR switchbox-temp/.env
 ```
 
 Minimum values to set:
@@ -59,13 +55,7 @@ Minimum values to set:
 - `INFLUXDB_ADMIN_TOKEN`
 - `GRAFANA_ADMIN_PASSWORD`
 - `SWITCHBOT_DEVICE_ID`
-
-If installing from this repo, keep:
-
-```env
-SWITCHBOT_SQLITE=./switchbox-temp/data/switchbox-temp.sqlite
-DATABASE_PATH=data/switchbox-temp.sqlite
-```
+- `ARANET4_ADDRESS`
 
 ### 3. Redeploy everything
 
@@ -73,35 +63,23 @@ DATABASE_PATH=data/switchbox-temp.sqlite
 ./bin/redeploy-local.sh
 ```
 
-That runs:
-
-```bash
-npm --prefix switchbox-temp ci --omit=dev
-sudo npm --prefix switchbox-temp run manage -- install --install-dir "$PWD/switchbox-temp"
-docker compose up -d
-```
+That runs `docker compose up -d`.
 
 ### 4. Open dashboards
 
 - Grafana: <http://127.0.0.1:9785/>
-- SwitchBot built-in dashboard: <http://127.0.0.1:9783/>
 
 ## Normal operations
 
 ```bash
 # containers
 docker compose ps
-docker compose logs -f grafana telegraf switchbot-sync rapl-power-sync
-
-# SwitchBot service
-systemctl status switchbox-temp.service
-journalctl -u switchbox-temp.service -f
+docker compose logs -f grafana telegraf unified-ble-logger rapl-power-sync
 ```
 
 Restart after config changes:
 
 ```bash
-sudo systemctl restart switchbox-temp.service
 docker compose up -d
 ```
 
@@ -134,7 +112,7 @@ Aranet4 metrics:
 
 ## Notes
 
-- The monitoring containers read the SwitchBot collector SQLite database via `SWITCHBOT_SQLITE`.
+- The unified BLE collector writes local SQLite data under `data/` and sends both sensor measurements directly to InfluxDB.
 - InfluxDB initialization env vars only apply when `influxdb2/` is empty/new.
 - Grafana dashboards and datasource provisioning are tracked in this repo; Grafana runtime state is not.
 - CPU package power is currently host-dependent. If `/sys/class/powercap` is absent, the RAPL panels will stay empty.

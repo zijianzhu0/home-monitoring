@@ -2,15 +2,12 @@
 .env
 .env.*
 !.env.example
-switchbox-temp/.env
-switchbox-temp/.env.*
 
 # runtime databases / volumes / persisted telemetry
 influxdb2/
 **/influxdb2/
 grafana-data/
 **/grafana-data/
-switchbox-temp/data/
 **/data/*.sqlite
 **/data/*.sqlite-*
 *.sqlite

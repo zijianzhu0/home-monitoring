@@ -405,7 +405,7 @@ def parse_args():
     p.add_argument("--aranet-address", default=os.environ.get("ARANET4_ADDRESS", ""))
     p.add_argument("--switchbot-address", default=os.environ.get("SWITCHBOT_DEVICE_ID", os.environ.get("MAC_ADDRESS", "")))
     p.add_argument("--aranet-db", type=Path, default=Path(os.environ.get("ARANET4_DB", "/data/aranet4.sqlite")))
-    p.add_argument("--switchbot-db", type=Path, default=Path(os.environ.get("SWITCHBOT_DB", "/switchbot-data/switchbox-temp.sqlite")))
+    p.add_argument("--switchbot-db", type=Path, default=Path(os.environ.get("SWITCHBOT_DB", "/switchbot-data/switchbot.sqlite")))
     p.add_argument("--poll-seconds", type=float, default=float(os.environ.get("UNIFIED_BLE_POLL_SECONDS", "60")))
     p.add_argument("--log-file", type=Path, default=Path(os.environ.get("UNIFIED_BLE_LOG_FILE", "/logs/unified-ble.log")))
     p.add_argument("--log-max-bytes", type=int, default=int(os.environ.get("UNIFIED_BLE_LOG_MAX_BYTES", "1048576")))

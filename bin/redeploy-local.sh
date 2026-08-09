@@ -9,18 +9,7 @@ if [[ ! -f .env ]]; then
   exit 1
 fi
 
-if [[ ! -f switchbox-temp/.env ]]; then
-  echo "Missing switchbox-temp/.env. Copy the SwitchBot settings from .env or /etc/default/switchbox-temp." >&2
-  exit 1
-fi
-
-echo "Installing SwitchBot service dependencies..."
-npm --prefix switchbox-temp ci --omit=dev
-
-echo "Installing/restarting SwitchBot systemd service..."
-sudo npm --prefix switchbox-temp run manage -- install --install-dir "$repo/switchbox-temp"
-
 echo "Starting monitoring containers..."
 docker compose up -d
 
-echo "Done. Grafana: http://127.0.0.1:9785/ ; SwitchBot dashboard: http://127.0.0.1:9783/"
+echo "Done. Grafana: http://127.0.0.1:9785/"

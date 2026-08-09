@@ -71,7 +71,7 @@ services:
       UNIFIED_BLE_RESTART_AFTER_BOTH_GAPS: ${UNIFIED_BLE_RESTART_AFTER_BOTH_GAPS:-3}
       UNIFIED_BLE_LOG_FILE: /logs/unified-ble.log
       ARANET4_DB: /data/aranet4.sqlite
-      SWITCHBOT_DB: /switchbot-data/switchbox-temp.sqlite
+      SWITCHBOT_DB: /switchbot-data/switchbot.sqlite
       INFLUXDB_URL: http://127.0.0.1:8086
       INFLUXDB_ORG: ${INFLUXDB_ORG}
       INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
@@ -80,7 +80,7 @@ services:
       - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
       - ./logs:/logs
       - ./data:/data
-      - ${SWITCHBOT_SQLITE_DIR:-./switchbox-temp/data}:/switchbot-data
+      - ${SWITCHBOT_SQLITE_DIR:-./data/switchbot}:/switchbot-data
     command: ["python", "/app/unified_ble_logger.py"]
 
   grafana:
