@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package home.telemetry.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Publish one envelope per device to: home/telemetry/v1/{device_id}
+//
+// Host device IDs:
+//   tiny1, tiny2, tiny3, tiny4: Raspberry Pis
+//   tiny5: x86 machine
+// Suggested sensor IDs:
+//   switchbot-<location>
+//   aranet4-<location>
+message TelemetryEnvelope {
+  // Stable device ID; for example, "tiny1" or "aranet4-bedroom".
+  string device_id = 1;
+  google.protobuf.Timestamp observed_at = 2;
+
+  oneof payload {
+    HostMetrics host = 10;
+    EnvironmentMetrics environment = 11;
+  }
+}
+
+// Emitted by tiny1 through tiny5.
+message HostMetrics {
+  string hostname = 1;
+  HostKind host_kind = 2;
+
+  float cpu_utilization_percent = 3;
+  float cpu_temperature_celsius = 4;
+  uint64 memory_total_bytes = 5;
+  uint64 memory_used_bytes = 6;
+  float load_1m = 7;
+  float load_5m = 8;
+  float load_15m = 9;
+
+  repeated DiskMetrics disks = 10;
+  repeated NetworkMetrics networks = 11;
+  uint64 uptime_seconds = 12;
+}
+
+enum HostKind {
+  HOST_KIND_UNSPECIFIED = 0;
+  HOST_KIND_RASPBERRY_PI = 1;
+  HOST_KIND_X86 = 2;
+}
+
+message DiskMetrics {
+  string mount_point = 1;
+  uint64 total_bytes = 2;
+  uint64 used_bytes = 3;
+}
+
+message NetworkMetrics {
+  string interface_name = 1;
+  uint64 rx_bytes = 2;
+  uint64 tx_bytes = 3;
+}
+
+// Emitted by the SwitchBot temperature sensor and Aranet4.
+message EnvironmentMetrics {
+  SensorKind sensor_kind = 1;
+
+  optional float temperature_celsius = 2;
+  optional float relative_humidity_percent = 3;
+  optional uint32 co2_ppm = 4;     // Aranet4
+  optional float pressure_hpa = 5; // Aranet4
+  optional uint32 battery_percent = 6;
+  optional int32 rssi_dbm = 7;
+}
+
+enum SensorKind {
+  SENSOR_KIND_UNSPECIFIED = 0;
+  SENSOR_KIND_SWITCHBOT_METER = 1;
+  SENSOR_KIND_ARANET4 = 2;
+}
