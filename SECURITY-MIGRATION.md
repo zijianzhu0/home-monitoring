@@ -26,3 +26,9 @@ Run `python3 bin/check-monitoring.py`. This checks configuration only. Verify gr
 ## Rollback
 
 Stop at the first failure. Restore the backed-up files including .env, keeping the same project, image IDs and volumes. Recreate only changed services using the previous Compose file and `up -d --no-deps`. Check dashboard queries and fresh samples again. Never run down -v. If the old credential has already been revoked, issue replacements before reverting. Restrict access at the firewall before restoring legacy anonymous or wildcard listeners.
+
+## Adapting the deployed mqtt checkout
+
+From this PR's clean checkout run `bash bin/stage-mqtt.sh ~/repositories/home-monitoring`. The script reads only the three deployment configs and generates a private review directory in /tmp. It checks the rendered Compose model with dummy credentials and does not deploy. Review the three file diffs locally. An unexpected difference outside the preserved BLE section stops staging. Review the complete BLE section separately.
+
+For the audited deployment verify that both 3000 and 8086 become IPv4 loopback-only, that the BLE writer still uses 127.0.0.1:8086, and that /switchbot-data/switchbot.sqlite, the ./data/switchbot fallback and SWITCHBOT_LOG_PAYLOADS remain intact. After approval, apply only the three reviewed file changes to the original project alongside the new .env fields. Run the PR's check-monitoring.py from the original project directory before the staged rollout above. Do not use the legacy main redeploy helper for mqtt.
