@@ -14,6 +14,8 @@ if [[ ! -f switchbox-temp/.env ]]; then
   exit 1
 fi
 
+python3 bin/check-monitoring.py
+
 echo "Installing SwitchBot service dependencies..."
 npm --prefix switchbox-temp ci --omit=dev
 
@@ -23,4 +25,4 @@ sudo npm --prefix switchbox-temp run manage -- install --install-dir "$repo/swit
 echo "Starting monitoring containers..."
 docker compose up -d
 
-echo "Done. Grafana: http://127.0.0.1:9785/ ; SwitchBot dashboard: http://127.0.0.1:9783/"
+echo "Done. Grafana: http://$(docker compose port grafana 3000)/ ; SwitchBot dashboard: http://127.0.0.1:9783/"

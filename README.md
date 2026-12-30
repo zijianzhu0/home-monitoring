@@ -33,6 +33,8 @@ Runtime data is intentionally ignored by git:
 - `switchbox-temp/data/*.sqlite`
 - `node_modules/`, logs, caches
 
+See [security migration](SECURITY-MIGRATION.md) **before** starting or updating Compose. Four distinct workload tokens are required. Configure switchbox-temp/.env separately with device settings only. Never copy the monitoring secrets to that service.
+
 ## Fresh deploy
 
 ### 1. Install host dependencies
@@ -47,10 +49,9 @@ Required:
 ### 2. Configure env
 
 ```bash
+umask 077
 cp .env.example .env
-cp .env.example switchbox-temp/.env
 $EDITOR .env
-$EDITOR switchbox-temp/.env
 ```
 
 Minimum values to set:
@@ -83,7 +84,7 @@ docker compose up -d
 
 ### 4. Open dashboards
 
-- Grafana: <http://127.0.0.1:9785/>
+- Grafana: <http://127.0.0.1:3000/>
 - SwitchBot built-in dashboard: <http://127.0.0.1:9783/>
 
 ## Normal operations
